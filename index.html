@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Generator Struk Bartz Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0f0f0f; color:#fff; padding:15px; max-width:500px; margin:auto }
+    h2 { text-align:center; color:#00ff88 }
+    input, select { width:100%; padding:10px; margin:6px 0; border:1px solid #333; border-radius:8px; background:#1a1a1a; color:#fff }
+    button { width:100%; padding:12px; background:#00ff88; color:#000; font-weight:bold; border:none; border-radius:8px; margin-top:10px }
+    button:hover { background:#00cc6a }
+    .preview { border-radius:8px; padding:15px; margin-top:15px; font-family:monospace; white-space:pre-wrap; line-height:1.5 }
+    #darkPreview { background:#1a1a1a; color:#00ff88; border:1px solid #333; display:none }
+    #lightPreview { background:#fff; color:#000; border:1px solid #ddd; display:none; text-align:center }
+    label { font-size:14px; color:#aaa }
+    .btn-row { display:flex; gap:10px; flex-wrap:wrap }
+    .btn-row button { flex:1; min-width:140px }
+    .btn-secondary { background:#333; color:#fff }
+    .tabs { display:flex; gap:8px; margin-top:15px }
+    .tab { flex:1; padding:10px; background:#222; border:none; border-radius:8px; color:#888; font-weight:bold }
+    .tab.active { background:#00ff88; color:#000 }
+    #barcode { margin:10px auto }
+  </style>
+</head>
+<body>
+  <h2>🧾 Generator Struk Pro</h2>
+  
+  <label>Nama Toko</label>
+  <input id="toko" placeholder="BARTZ STORE" value="BARTZ STORE">
+  
+  <label>Kode TRX</label>
+  <input id="trx" placeholder="BZ785231" value="BZ">
+  
+  <label>Nama Item</label>
+  <input id="item" placeholder="DIAMOND FF 70">
+  
+  <label>Total Harga</label>
+  <input id="total" type="number" placeholder="30000">
+  
+  <label>Payment</label>
+  <select id="payment">
+    <option>DANA</option>
+    <option>QRIS</option>
+    <option>GOPAY</option>
+    <option>OVO</option>
+    <option>BCA</option>
+    <option>SEABANK</option>
+  </select>
+  
+  <label>Link Telegram</label>
+  <input id="tele" value="t.me/bartzforyou">
+  
+  <label>Nomor WA</label>
+  <input id="wa" value="628217648434">
+  
+  <button onclick="generate()">Generate Struk</button>
+  
+  <div class="tabs" id="tabs" style="display:none">
+    <button class="tab active" onclick="switchTab('dark')">Dark Mode</button>
+    <button class="tab" onclick="switchTab('light')">Light + Barcode</button>
+  </div>
+  
+  <div id="darkPreview" class="preview"></div>
+  
+  <div id="lightPreview" class="preview">
+    <div id="lightContent"></div>
+    <svg id="barcode"></svg>
+  </div>
+  
+  <div class="btn-row" id="actionBtns" style="display:none">
+    <button onclick="copyText()">Copy Text</button>
+    <button onclick="downloadImage()" class="btn-secondary">Download PNG</button>
+  </div>
+
+  <script>
+    let strukText = '';
+    let currentMode = 'dark';
+    
+    function generate() {
+      let now = new Date();
+      let tgl = now.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+      let jam = now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+      
+      let toko = document.getElementById('toko').value || 'TOKO';
+      let trx = document.getElementById('trx').value || 'BZ' + Date.now().toString().slice(-6);
+      let item = document.getElementById('item').value || 'ITEM';
+      let total = parseInt(document.getElementById('total').value) || 0;
+      let payment = document.getElementById('payment').value;
+      let tele = document.getElementById('tele').value;
+      let wa = document.getElementById('wa').value;
+      
+      // Versi Dark Text
+      strukText = `┌ 𝘿𝘼𝙏𝘼 𝙋𝙀𝙈𝘽𝙀𝙇𝙄𝘼𝙉 ┐
+${tgl} • ${jam} WIB
+─────────────────────
+✅ *ᴛʀx ᴅᴏɴᴇ* ✅
+
+🏷️ 𝘛𝘙𝘟   : ${trx}
+📦 𝘐𝘛𝘌𝘔  : ${item}
+📝 𝘛𝘖𝘛𝘈𝘓 : Rp ${total.toLocaleString('id-ID')}
+💳 𝘗𝘈𝘠𝘔𝘌𝘕𝘛: ${payment}
+─────────────────────
+⚠️ ᴀʟʟ ᴛʀx ɴᴏ ʀᴇғғ ⚠️
+ᴛʜᴀɴᴋ ʏᴏᴜ ғᴏʀ ᴏʀᴅᴇʀɪɴɢ
+
+ᴛᴇʟᴇ = ${tele}
+ᴡᴀ = wa.me/${wa}
+
+ᴛᴇʀɪᴍᴀᴋᴀsɪʜ ᴀᴛᴀs ᴋᴇᴘᴇʀᴄᴀʏᴀɴ ɴʏᴀ 📝`;
+      
+      document.getElementById('darkPreview').innerText = strukText;
+      
+      // Versi Light + Barcode
+      let lightStruk = `<b>${toko}</b>
+─────────────────────
+${tgl} • ${jam} WIB
+<b>STRUK PEMBAYARAN</b>
+─────────────────────
+
+No. Transaksi : ${trx}
+Item          : ${item}
+Total         : Rp ${total.toLocaleString('id-ID')}
+Pembayaran    : ${payment}
+
+─────────────────────
+Terima kasih 🙏
+Tele: ${tele}
+WA: wa.me/${wa}`;
+      
+      document.getElementById('lightContent').innerHTML = lightStruk.replace(/\n/g, '<br>');
+      
+      // Generate Barcode dari kode TRX
+      JsBarcode("#barcode", trx, {
+        format: "CODE128",
+        width: 2,
+        height: 50,
+        displayValue: true,
+        fontSize: 14,
+        margin: 10
+      });
+      
+      document.getElementById('tabs').style.display = 'flex';
+      document.getElementById('actionBtns').style.display = 'flex';
+      switchTab('dark');
+    }
+    
+    function switchTab(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('darkPreview').style.display = 'none';
+      document.getElementById('lightPreview').style.display = 'none';
+      
+      if(mode === 'dark') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.getElementById('darkPreview').style.display = 'block';
+      } else {
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('lightPreview').style.display = 'block';
+      }
+    }
+    
+    function copyText() {
+      navigator.clipboard.writeText(strukText);
+      alert('Struk text berhasil dicopy bang!');
+    }
+    
+    function downloadImage() {
+      let element = currentMode === 'dark' ? 
+        document.getElementById('darkPreview') : 
+        document.getElementById('lightPreview');
+        
+      html2canvas(element, {
+        backgroundColor: currentMode === 'dark' ? '#1a1a1a' : '#ffffff',
+        scale: 3
+      }).then(canvas => {
+        let link = document.createElement('a');
+        link.download = `struk-${currentMode}-${Date.now()}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+    
+    // Auto generate kode TRX pas buka
+    document.getElementById('trx').value = 'BZ' + Date.now().toString().slice(-6);
+  </script>
+</body>
+</html>
